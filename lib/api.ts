@@ -1,19 +1,26 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
-export async function apiFetch(path: string, options: any = {}) {
-  const token =
-    typeof window !== "undefined"
-      ? localStorage.getItem("token")
-      : null;
+export async function apiFetch(
+  endpoint: string,
+  options: RequestInit = {}
+) {
 
-  const res = await fetch(`${API_URL}${path}`, {
+  const token = localStorage.getItem("token");
+
+  const res = await fetch(`${BASE_URL}${endpoint}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`,
+      Authorization: token ? `Bearer ${token}` : "",
       ...(options.headers || {}),
     },
   });
 
-  return res.json();
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.message || "API Error");
+  }
+
+  return data;
 }

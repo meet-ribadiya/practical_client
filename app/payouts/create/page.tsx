@@ -6,8 +6,9 @@ import { useRouter } from "next/navigation";
 
 export default function CreatePayout() {
 
-  const [vendors, setVendors] = useState<any[]>([]);
   const router = useRouter();
+
+  const [vendors, setVendors] = useState<any[]>([]);
 
   const [form, setForm] = useState({
     vendor_id: "",
@@ -16,21 +17,52 @@ export default function CreatePayout() {
     note: "",
   });
 
+  // FETCH VENDOR LIST
   useEffect(() => {
-    apiFetch("/vendors").then((res) => {
-      setVendors(res.data || []);
-    });
+
+    const loadVendors = async () => {
+
+      try {
+
+        const res = await apiFetch("/payouts/list");
+        setVendors(res.data || []);
+
+      } catch (error) {
+
+        console.error("Vendor API error:", error);
+
+      }
+
+    };
+
+    loadVendors();
+
   }, []);
 
   const submit = async (e: any) => {
+
     e.preventDefault();
 
-    await apiFetch("/payouts", {
-      method: "POST",
-      body: JSON.stringify(form),
-    });
+    try {
 
-    router.push("/payouts");
+      await apiFetch("/payouts", {
+        method: "POST",
+        body: JSON.stringify({
+          vendor_id: form.vendor_id,
+          amount: Number(form.amount),
+          mode: form.mode,
+          note: form.note,
+        }),
+      });
+
+      router.push("/payouts");
+
+    } catch (error) {
+
+      console.error("Create payout error:", error);
+
+    }
+
   };
 
   return (
@@ -42,8 +74,10 @@ export default function CreatePayout() {
 
       <form onSubmit={submit} className="space-y-4">
 
+        {/* Vendor Dropdown */}
         <select
           className="border p-2 w-full"
+          value={form.vendor_id}
           onChange={(e) =>
             setForm({
               ...form,
@@ -51,19 +85,22 @@ export default function CreatePayout() {
             })
           }
         >
-          <option>Select Vendor</option>
+          <option value="">Select Vendor</option>
 
-          {vendors.map((v) => (
-            <option key={v._id} value={v._id}>
-              {v.name}
+          {vendors.map((vendor) => (
+            <option key={vendor._id} value={vendor._id}>
+              {vendor.name}
             </option>
           ))}
+
         </select>
 
+        {/* Amount */}
         <input
           type="number"
           placeholder="Amount"
           className="border p-2 w-full"
+          value={form.amount}
           onChange={(e) =>
             setForm({
               ...form,
@@ -72,8 +109,10 @@ export default function CreatePayout() {
           }
         />
 
+        {/* Mode */}
         <select
           className="border p-2 w-full"
+          value={form.mode}
           onChange={(e) =>
             setForm({
               ...form,
@@ -86,9 +125,11 @@ export default function CreatePayout() {
           <option value="NEFT">NEFT</option>
         </select>
 
+        {/* Note */}
         <textarea
           placeholder="Note"
           className="border p-2 w-full"
+          value={form.note}
           onChange={(e) =>
             setForm({
               ...form,
@@ -97,7 +138,10 @@ export default function CreatePayout() {
           }
         />
 
-        <button className="bg-black text-white px-4 py-2 rounded">
+        <button
+          type="submit"
+          className="bg-black text-white px-4 py-2 rounded"
+        >
           Create Payout
         </button>
 

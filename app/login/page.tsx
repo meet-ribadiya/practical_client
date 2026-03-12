@@ -12,22 +12,17 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
 
   const login = async () => {
-    try {
-      const res = await apiFetch("/auth/log-in/verify", {
-        method: "POST",
-        body: JSON.stringify({
-          email,
-          password,
-        }),
-      });
+    const res = await apiFetch(`/auth/log-in/verify?email=${email}&password=${password}`, {
+      method: "POST",
 
-      saveUser(res.user, res.token);
+    });
 
+    if (res.status === 200) {
+      saveUser(res.data, res.data.access_token);
       router.push("/vendors");
-    } catch (err: any) {
-      alert(err.message);
-    }
-  };
+
+    };
+  }
 
   return (
     <div className="flex items-center justify-center h-screen">

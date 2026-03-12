@@ -20,7 +20,9 @@ export default function Vendors() {
 
   const load = async () => {
     try {
-     const res = await apiFetch("/vendors");
+      const res = await apiFetch("/vendors");
+
+      console.log("Vendor API Response:", res);
 
       setVendors(res.data || []);
     } catch (err: any) {

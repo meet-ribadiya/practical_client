@@ -2,7 +2,9 @@ export function saveUser(user: any, token: string) {
   if (typeof window === "undefined") return;
 
   localStorage.setItem("user", JSON.stringify(user));
+  console.log("🚀 ~ saveUser ~ JSON.stringify(user):", JSON.stringify(user))
   localStorage.setItem("token", token);
+  console.log("🚀 ~ saveUser ~ token:", token)
 }
 
 export function getUser() {
